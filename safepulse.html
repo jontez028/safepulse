@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafePulse — Safety App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#ff3b5c;--red2:#ff6b85;--green:#00e5a0;--blue:#4d9fff;
+  --amber:#ffb547;--purple:#a855f7;--bg:#0a0f1e;--card:#131929;
+  --card2:#1c2640;--text:#f0f4ff;--muted:#8892b0;--border:rgba(255,255,255,0.08);
+  --fn:'Nunito',sans-serif;--fm:'Space Grotesk',monospace;
+}
+body{background:#1a1a2e;color:var(--text);font-family:var(--fn);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 12px 40px}
+h1.app-title{font-family:var(--fm);font-size:22px;font-weight:700;color:#fff;margin-bottom:6px;letter-spacing:-0.5px}
+h1.app-title b{color:var(--red)}
+.app-sub{font-size:13px;color:var(--muted);margin-bottom:24px;text-align:center}
+.wrap{display:flex;justify-content:center;width:100%}
+.phone{width:370px;background:var(--bg);border:2px solid rgba(255,255,255,0.1);border-radius:46px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(255,59,92,0.15),0 28px 70px rgba(0,0,0,0.7)}
+.sbar{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:11px;color:var(--muted);font-family:var(--fm)}
+.screen{display:none;flex-direction:column;min-height:710px}
+.screen.on{display:flex}
+
+/* ONBOARDING */
+.ob-slide{display:none;flex-direction:column;align-items:center;padding:32px 28px 0;text-align:center;gap:16px}
+.ob-slide.on{display:flex}
+.ob-icon{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ob-icon svg{width:52px;height:52px}
+.ob-title{font-size:24px;font-weight:900;line-height:1.2}
+.ob-desc{font-size:14px;color:var(--muted);line-height:1.7;max-width:280px}
+.ob-dots{display:flex;gap:8px;justify-content:center;padding:20px 0 8px}
+.dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,0.2);transition:all .3s}
+.dot.a{background:var(--red);width:24px}
+.ob-footer{padding:16px 28px 32px;display:flex;flex-direction:column;gap:10px}
+.btn-main{background:var(--red);border:none;border-radius:16px;padding:16px;font-family:var(--fn);font-size:15px;font-weight:800;color:#fff;cursor:pointer;transition:transform .12s,opacity .12s;width:100%}
+.btn-main:active{transform:scale(0.97);opacity:0.9}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:16px;padding:14px;font-family:var(--fn);font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;width:100%;transition:border-color .2s}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.25)}
+
+/* SETUP */
+.setup-head{padding:24px 28px 8px;display:flex;align-items:center;gap:12px}
+.back{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back svg{width:16px;height:16px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.setup-head h2{font-size:18px;font-weight:800}
+.setup-body{padding:8px 24px 0;flex:1}
+.field-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;margin:16px 0 8px}
+.sp-input{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-family:var(--fn);font-size:14px;color:var(--text);width:100%;outline:none;transition:border-color .2s}
+.sp-input:focus{border-color:rgba(255,59,92,0.5)}
+.sp-input::placeholder{color:var(--muted)}
+.sel-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sel-pill{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s}
+.sel-pill.a{background:rgba(255,59,92,0.15);border-color:rgba(255,59,92,0.5);color:var(--red)}
+.progress-bar{height:4px;background:var(--card2);border-radius:2px;margin:12px 0 20px;overflow:hidden}
+.progress-fill{height:100%;background:var(--red);border-radius:2px;transition:width .4s ease}
+.step-label{font-size:12px;color:var(--muted);font-family:var(--fm);margin-bottom:4px}
+
+/* HOME */
+.home-hdr{padding:18px 26px 6px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fm);font-weight:700;font-size:18px;letter-spacing:-.5px;color:var(--text)}
+.logo b{color:var(--red)}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4d9fff,#a855f7);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;border:none;color:#fff}
+.greet{padding:4px 26px 18px}
+.greet p{font-size:13px;color:var(--muted)}
+.greet h2{font-size:21px;font-weight:900}
+.pulse-wrap{display:flex;flex-direction:column;align-items:center;padding:4px 0 24px;gap:14px}
+.pring{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
+.r{position:absolute;border-radius:50%;border:2px solid var(--red);opacity:0;animation:ro 2.4s ease-out infinite}
+.r:nth-child(1){width:190px;height:190px;animation-delay:0s}
+.r:nth-child(2){width:158px;height:158px;animation-delay:.7s}
+.r:nth-child(3){width:128px;height:128px;animation-delay:1.4s}
+@keyframes ro{0%{opacity:.5;transform:scale(.65)}100%{opacity:0;transform:scale(1)}}
+.pbtn{width:126px;height:126px;border-radius:50%;background:var(--red);border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;z-index:2;transition:transform .12s}
+.pbtn:active{transform:scale(.92)}
+.pbtn svg{width:34px;height:34px;fill:#fff}
+.pbtn span{font-family:var(--fm);font-size:10px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:2px}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+.strip{margin:0 18px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--green);flex-shrink:0;animation:bl 2s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.35}}
+.strip p{font-size:13px;color:var(--muted)}
+.strip p b{color:var(--text);font-weight:700}
+.sec{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1.8px;text-transform:uppercase;padding:0 26px 10px}
+.clist{padding:0 18px;display:flex;flex-direction:column;gap:8px}
+.ci{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .18s}
+.ci:hover{background:var(--card2)}
+.cav{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+.ci-info{flex:1}
+.ci-info strong{font-size:14px;font-weight:700;display:block;margin-bottom:1px}
+.ci-info span{font-size:12px;color:var(--muted)}
+.cst{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700}
+.con{color:var(--green)}.caw{color:var(--amber)}
+.cdot{width:7px;height:7px;border-radius:50%}
+
+/* NAV */
+.bnav{display:flex;justify-content:space-around;padding:12px 0 10px;border-top:1px solid var(--border);margin-top:auto;background:var(--bg)}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;padding:3px 14px;color:var(--muted);font-family:var(--fn);font-size:10px;font-weight:700;letter-spacing:.4px;transition:color .15s}
+.nb.a,.nb:hover{color:var(--red)}
+.nb svg{width:20px;height:20px;fill:currentColor}
+
+/* ALERT SENT */
+.as-screen{align-items:center;padding:36px 22px 28px;gap:0;text-align:center}
+.achk{width:86px;height:86px;border-radius:50%;background:rgba(0,229,160,.12);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.achk svg{width:40px;height:40px;stroke:var(--green);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.as-screen h2{font-size:24px;font-weight:900;margin-bottom:6px}
+.as-screen .sub{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.nlist{width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.ni{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;animation:sli .35s ease both}
+@keyframes sli{from{transform:translateX(-16px);opacity:0}to{transform:translateX(0);opacity:1}}
+.ni:nth-child(2){animation-delay:.12s}.ni:nth-child(3){animation-delay:.24s}
+.nck{width:26px;height:26px;border-radius:50%;background:rgba(0,229,160,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nck svg{width:13px;height:13px;stroke:var(--green);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.nlbl{font-size:13px;font-weight:700;flex:1;text-align:left}
+.ntm{font-size:11px;color:var(--green);font-family:var(--fm)}
+.map-box{width:100%;border-radius:16px;background:var(--card2);border:1px solid var(--border);height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;position:relative;overflow:hidden}
+.mg{position:absolute;inset:0;background-image:repeating-linear-gradient(rgba(255,255,255,.03) 0 1px,transparent 1px 100%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 100%);background-size:26px 26px}
+.mroads{position:absolute;inset:0}
+.mpin{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:3;animation:pb .6s cubic-bezier(.34,1.56,.64,1) .3s both}
+@keyframes pb{from{transform:translateY(-18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.pdot{width:14px;height:14px;background:var(--red);border-radius:50%;border:3px solid #fff}
+.plbl{background:var(--red);color:#fff;font-size:9px;font-weight:800;font-family:var(--fm);padding:3px 7px;border-radius:7px;margin-top:3px;white-space:nowrap}
+.prip{position:absolute;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,59,92,.4);animation:mr 1.8s ease-out infinite}
+.prip2{animation-delay:.9s;border-color:rgba(255,59,92,.2)}
+@keyframes mr{0%{transform:scale(.3);opacity:.8}100%{transform:scale(2.5);opacity:0}}
+.canbtn{background:transparent;border:1.5px solid var(--border);border-radius:13px;padding:13px 22px;font-family:var(--fn);font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;width:100%;transition:all .15s;margin-bottom:8px}
+.canbtn:hover{border-color:var(--red);color:var(--red)}
+.timer-bar{width:100%;height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin-bottom:20px}
+.timer-fill{height:100%;background:var(--red);border-radius:3px;animation:tfill 30s linear forwards}
+@keyframes tfill{from{width:100%}to{width:0%}}
+.timer-label{font-size:12px;color:var(--muted);font-family:var(--fm);margin-bottom:8px;text-align:center}
+
+/* CIRCLE MGMT */
+.cmgmt-body{padding:0 18px;flex:1}
+.note-box{background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.2);border-radius:13px;padding:13px 15px;margin-bottom:18px;font-size:13px;color:var(--blue);line-height:1.6}
+.addbtn{width:100%;background:rgba(255,59,92,.08);border:1.5px dashed rgba(255,59,92,.35);border-radius:14px;padding:15px;font-family:var(--fn);font-size:14px;font-weight:700;color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s;margin-top:8px}
+.addbtn:hover{background:rgba(255,59,92,.15)}
+.addbtn svg{width:17px;height:17px;stroke:var(--red);fill:none;stroke-width:2.5;stroke-linecap:round}
+.mem{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.rbadge{font-size:10px;font-weight:700;font-family:var(--fm);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.r1{background:rgba(255,59,92,.15);color:var(--red)}
+.r2{background:rgba(0,229,160,.12);color:var(--green)}
+
+/* MAP */
+.map-full{flex:1;background:var(--card2);position:relative;overflow:hidden;min-height:380px}
+.map-full-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(rgba(255,255,255,.04) 0 1px,transparent 1px 100%),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 100%);background-size:30px 30px}
+.mf-roads{position:absolute;inset:0}
+.live-pin{position:absolute;top:45%;left:48%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:5;animation:pop .5s cubic-bezier(.34,1.56,.64,1) .2s both}
+.lp-dot{width:18px;height:18px;background:var(--red);border-radius:50%;border:3px solid #fff}
+.lp-lbl{background:var(--red);color:#fff;font-size:10px;font-weight:800;font-family:var(--fm);padding:4px 9px;border-radius:8px;margin-top:4px;white-space:nowrap}
+.lprip{position:absolute;top:45%;left:48%;width:70px;height:70px;border-radius:50%;border:2px solid rgba(255,59,92,.4);transform:translate(-50%,-50%);animation:mr 1.8s ease-out infinite;z-index:4}
+.lprip2{animation-delay:.9s;border-color:rgba(255,59,92,.2)}
+.map-overlay-top{position:absolute;top:0;left:0;right:0;padding:12px 16px;z-index:10;display:flex;gap:8px}
+.map-badge{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.map-card-bottom{padding:14px 18px 0}
+.loc-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.loc-icon{width:38px;height:38px;border-radius:50%;background:rgba(255,59,92,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.loc-icon svg{width:18px;height:18px;fill:var(--red)}
+
+/* ALERTS HISTORY */
+.ah-body{padding:0 18px;flex:1}
+.ah-filter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.fchip{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:6px 13px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s}
+.fchip.a{background:rgba(255,59,92,.15);border-color:rgba(255,59,92,.4);color:var(--red)}
+.alert-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:background .18s}
+.alert-item:hover{background:var(--card2)}
+.alert-item-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.alert-type{display:flex;align-items:center;gap:6px}
+.atag{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.atag.sos{background:var(--red)}
+.atag.test{background:var(--blue)}
+.atag.false{background:var(--amber)}
+.aname{font-size:14px;font-weight:700}
+.atime{font-size:11px;color:var(--muted);font-family:var(--fm)}
+.aloc{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.aloc svg{width:12px;height:12px;fill:var(--muted);flex-shrink:0}
+.anotif{font-size:11px;color:var(--green);margin-top:3px}
+
+/* PROFILE */
+.prof-hero{padding:28px 22px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.prof-av{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#4d9fff,#a855f7);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;border:3px solid var(--card2)}
+.prof-name{font-size:20px;font-weight:900}
+.prof-sub{font-size:13px;color:var(--muted)}
+.pbadge{background:rgba(0,229,160,.12);border:1px solid rgba(0,229,160,.25);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:var(--green)}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px 18px}
+.pstat{background:var(--card);border-radius:12px;padding:12px 8px;text-align:center}
+.pstat-n{font-size:20px;font-weight:900;color:var(--red)}
+.pstat-l{font-size:11px;color:var(--muted);margin-top:2px}
+.plist{padding:0 18px;display:flex;flex-direction:column;gap:2px}
+.prow{background:var(--card);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .18s;border-bottom:1px solid var(--border)}
+.prow:first-child{border-radius:14px 14px 0 0}
+.prow:last-child{border-radius:0 0 14px 14px;border-bottom:none}
+.prow:hover{background:var(--card2)}
+.prow-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prow-icon svg{width:16px;height:16px;fill:currentColor}
+.prow-text{flex:1}
+.prow-text strong{font-size:14px;font-weight:700;display:block}
+.prow-text span{font-size:12px;color:var(--muted)}
+.prow-arrow svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toggle-wrap{display:flex;align-items:center}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--green);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(20px)}
+
+/* INCOMING ALERT */
+.inc-screen{background:rgba(255,59,92,.06);align-items:center;padding:40px 24px 32px;text-align:center;gap:0}
+.inc-pulse{width:100px;height:100px;border-radius:50%;background:rgba(255,59,92,.15);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:ipalert 1s ease-in-out infinite}
+@keyframes ipalert{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.inc-pulse svg{width:44px;height:44px;fill:var(--red)}
+.inc-screen h2{font-size:22px;font-weight:900;margin-bottom:5px}
+.inc-from{font-size:14px;color:var(--muted);margin-bottom:24px}
+.inc-from b{color:var(--text)}
+.inc-loc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;width:100%;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.inc-loc svg{width:22px;height:22px;fill:var(--red);flex-shrink:0}
+.inc-loc-text{text-align:left}
+.inc-loc-text strong{font-size:13px;font-weight:700;display:block}
+.inc-loc-text span{font-size:11px;color:var(--muted)}
+.inc-audio{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px;width:100%;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.play-btn{width:36px;height:36px;border-radius:50%;background:var(--red);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.play-btn svg{width:14px;height:14px;fill:#fff;margin-left:2px}
+.wave{flex:1;height:32px;display:flex;align-items:center;gap:2px}
+.wb{background:rgba(255,59,92,.5);border-radius:1px;width:3px;animation:wb .8s ease-in-out infinite}
+.wb:nth-child(odd){animation-delay:.4s}
+@keyframes wb{0%,100%{transform:scaleY(0.5)}50%{transform:scaleY(1)}}
+.inc-actions{display:flex;gap:10px;width:100%}
+.inc-call{background:var(--green);border:none;border-radius:14px;padding:14px;flex:1;font-family:var(--fn);font-size:14px;font-weight:800;color:#063;cursor:pointer}
+.inc-track{background:rgba(255,59,92,.15);border:1.5px solid rgba(255,59,92,.3);border-radius:14px;padding:14px;flex:1;font-family:var(--fn);font-size:14px;font-weight:800;color:var(--red);cursor:pointer}
+</style>
+</head>
+<body>
+
+<h1 class="app-title">Safe<b>Pulse</b></h1>
+<p class="app-sub">Urban youth safety app · Full interactive prototype</p>
+
+<div class="wrap"><div class="phone">
+<div class="sbar"><span>9:41</span><span style="font-family:var(--fm);font-size:10px">SafePulse</span><span>●●●</span></div>
+
+<!-- ONBOARDING -->
+<div class="screen on" id="s-ob">
+  <div>
+    <div class="ob-slide on" id="ob0">
+      <div class="ob-icon" style="background:rgba(255,59,92,.12);border:2px solid rgba(255,59,92,.25)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ff3b5c" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="ob-title">Your safety,<br>one tap away</div>
+      <div class="ob-desc">SafePulse sends your live location and a silent audio clip to your trusted circle — in under 2 seconds.</div>
+    </div>
+    <div class="ob-slide" id="ob1">
+      <div class="ob-icon" style="background:rgba(0,229,160,.12);border:2px solid rgba(0,229,160,.25)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+      </div>
+      <div class="ob-title">No typing.<br>No calling.</div>
+      <div class="ob-desc">When panic hits, one tap does everything. Your people get your exact location + 30 seconds of audio instantly.</div>
+    </div>
+    <div class="ob-slide" id="ob2">
+      <div class="ob-icon" style="background:rgba(77,159,255,.12);border:2px solid rgba(77,159,255,.25)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4d9fff" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="ob-title">Build your<br>trusted circle</div>
+      <div class="ob-desc">Add up to 5 people — family, friends, a mentor. They're your backup when things go wrong.</div>
+    </div>
+  </div>
+  <div class="ob-dots">
+    <div class="dot a" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div>
+  </div>
+  <div class="ob-footer">
+    <button class="btn-main" id="ob-next-btn" onclick="obNext()">Get Started</button>
+    <button class="btn-ghost" onclick="goScreen('s-home')">Skip — I know how it works</button>
+  </div>
+</div>
+
+<!-- SETUP PROFILE -->
+<div class="screen" id="s-setup">
+  <div class="setup-head">
+    <div class="back" onclick="goScreen('s-ob')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Set up your profile</h2>
+  </div>
+  <div class="setup-body">
+    <div class="step-label">Step 1 of 3</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+    <div class="field-label">Your name</div>
+    <input class="sp-input" type="text" placeholder="e.g. Jabari" value="Jabari">
+    <div class="field-label">Your age</div>
+    <div class="sel-row">
+      <div class="sel-pill a" onclick="selPill(this,'age')">13–15</div>
+      <div class="sel-pill" onclick="selPill(this,'age')">16–18</div>
+      <div class="sel-pill" onclick="selPill(this,'age')">19–24</div>
+      <div class="sel-pill" onclick="selPill(this,'age')">25+</div>
+    </div>
+    <div class="field-label">Neighbourhood / area</div>
+    <input class="sp-input" type="text" placeholder="e.g. Nairobi CBD, Westlands…">
+    <div class="field-label">Primary language</div>
+    <div class="sel-row">
+      <div class="sel-pill a" onclick="selPill(this,'lang')">English</div>
+      <div class="sel-pill" onclick="selPill(this,'lang')">Swahili</div>
+      <div class="sel-pill" onclick="selPill(this,'lang')">Both</div>
+    </div>
+  </div>
+  <div class="ob-footer">
+    <button class="btn-main" onclick="goScreen('s-setup2')">Next — Add your circle</button>
+  </div>
+</div>
+
+<!-- SETUP CIRCLE -->
+<div class="screen" id="s-setup2">
+  <div class="setup-head">
+    <div class="back" onclick="goScreen('s-setup')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Build your circle</h2>
+  </div>
+  <div class="setup-body">
+    <div class="step-label">Step 2 of 3</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+    <div class="note-box" style="margin-bottom:14px">Add people you fully trust. They'll receive your location + audio when you tap SOS.</div>
+    <div class="mem">
+      <div class="cav" style="background:rgba(77,159,255,.15);color:#4d9fff">MA</div>
+      <div class="ci-info"><strong>Mama Aisha</strong><span>+254 7XX XXX · Family</span></div>
+      <span class="rbadge r1">1st Alert</span>
+    </div>
+    <div class="mem">
+      <div class="cav" style="background:rgba(168,85,247,.15);color:#a855f7">TC</div>
+      <div class="ci-info"><strong>Trevon Carter</strong><span>+254 7XX XXX · Friend</span></div>
+      <span class="rbadge r2">Trusted</span>
+    </div>
+    <button class="addbtn" onclick="goScreen('s-addmem')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add another person
+    </button>
+  </div>
+  <div class="ob-footer">
+    <button class="btn-main" onclick="goScreen('s-setup3')">Next — Permissions</button>
+  </div>
+</div>
+
+<!-- SETUP PERMISSIONS -->
+<div class="screen" id="s-setup3">
+  <div class="setup-head">
+    <div class="back" onclick="goScreen('s-setup2')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Allow permissions</h2>
+  </div>
+  <div class="setup-body">
+    <div class="step-label">Step 3 of 3</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      <div class="mem" style="cursor:pointer" onclick="togglePerm(this)">
+        <div class="cav" style="background:rgba(255,59,92,.15);color:var(--red)"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--red)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+        <div class="ci-info"><strong>Location</strong><span>Always — for live tracking</span></div>
+        <button class="toggle on"></button>
+      </div>
+      <div class="mem" style="cursor:pointer" onclick="togglePerm(this)">
+        <div class="cav" style="background:rgba(0,229,160,.15);color:var(--green)"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--green)"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg></div>
+        <div class="ci-info"><strong>Microphone</strong><span>For 30-sec audio clip</span></div>
+        <button class="toggle on"></button>
+      </div>
+      <div class="mem" style="cursor:pointer" onclick="togglePerm(this)">
+        <div class="cav" style="background:rgba(77,159,255,.15);color:var(--blue)"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--blue)"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div>
+        <div class="ci-info"><strong>Notifications</strong><span>Receive alerts from circle</span></div>
+        <button class="toggle on"></button>
+      </div>
+      <div class="mem" style="cursor:pointer" onclick="togglePerm(this)">
+        <div class="cav" style="background:rgba(255,181,71,.15);color:var(--amber)"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--amber)"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>
+        <div class="ci-info"><strong>Contacts</strong><span>To find people for your circle</span></div>
+        <button class="toggle on"></button>
+      </div>
+    </div>
+  </div>
+  <div class="ob-footer">
+    <button class="btn-main" onclick="goScreen('s-home')">All set — Take me to SafePulse</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="s-home">
+  <div class="home-hdr">
+    <div class="logo">Safe<b>Pulse</b></div>
+    <button class="av" onclick="goScreen('s-profile')">JK</button>
+  </div>
+  <div class="greet"><p>Good evening,</p><h2>Stay safe, Jabari</h2></div>
+  <div class="pulse-wrap">
+    <div class="pring">
+      <div class="r"></div><div class="r"></div><div class="r"></div>
+      <button class="pbtn" onclick="triggerSOS()">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        <span>S·O·S</span>
+      </button>
+    </div>
+    <div class="hint">Tap to send silent alert to your circle</div>
+  </div>
+  <div class="strip">
+    <div class="sdot"></div>
+    <p><b>3 people</b> in your circle are online</p>
+  </div>
+  <div class="sec">Trusted Circle</div>
+  <div class="clist">
+    <div class="ci" onclick="goScreen('s-circle')">
+      <div class="cav" style="background:rgba(77,159,255,.15);color:#4d9fff">MA</div>
+      <div class="ci-info"><strong>Mama Aisha</strong><span>Family · Notified first</span></div>
+      <div class="cst con"><div class="cdot" style="background:var(--green)"></div>Online</div>
+    </div>
+    <div class="ci" onclick="goScreen('s-circle')">
+      <div class="cav" style="background:rgba(168,85,247,.15);color:#a855f7">TC</div>
+      <div class="ci-info"><strong>Trevon Carter</strong><span>Best Friend</span></div>
+      <div class="cst con"><div class="cdot" style="background:var(--green)"></div>Online</div>
+    </div>
+    <div class="ci" onclick="goScreen('s-circle')">
+      <div class="cav" style="background:rgba(255,181,71,.15);color:#ffb547">CN</div>
+      <div class="ci-info"><strong>Coach Nadia</strong><span>Mentor</span></div>
+      <div class="cst caw"><div class="cdot" style="background:var(--amber)"></div>Away</div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="nb a" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+    <button class="nb" onclick="goScreen('s-circle')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Circle</button>
+    <button class="nb" onclick="goScreen('s-map')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Map</button>
+    <button class="nb" onclick="goScreen('s-alerts')"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</button>
+    <button class="nb" onclick="goScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Me</button>
+  </div>
+</div>
+
+<!-- ALERT SENT -->
+<div class="screen as-screen" id="s-alertsent">
+  <div class="achk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <h2>Alert Sent!</h2>
+  <p class="sub">Your circle was notified with your<br>live location + 30s audio clip</p>
+  <div class="timer-label">Auto-cancels in 30s if safe</div>
+  <div class="timer-bar"><div class="timer-fill"></div></div>
+  <div class="map-box">
+    <div class="mg"></div>
+    <svg class="mroads" viewBox="0 0 312 120" preserveAspectRatio="none">
+      <line x1="0" y1="60" x2="312" y2="60" stroke="rgba(255,255,255,.07)" stroke-width="14"/>
+      <line x1="0" y1="60" x2="312" y2="60" stroke="rgba(255,255,255,.04)" stroke-width="1" stroke-dasharray="6 6"/>
+      <line x1="150" y1="0" x2="150" y2="120" stroke="rgba(255,255,255,.05)" stroke-width="11"/>
+    </svg>
+    <div class="prip"></div><div class="prip prip2"></div>
+    <div class="mpin"><div class="pdot"></div><div class="plbl">You're here</div></div>
+  </div>
+  <div class="nlist">
+    <div class="ni"><div class="nck"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="cav" style="background:rgba(77,159,255,.15);color:#4d9fff;width:28px;height:28px;font-size:10px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800">MA</div><div class="nlbl">Mama Aisha</div><div class="ntm">2s ago</div></div>
+    <div class="ni"><div class="nck"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="cav" style="background:rgba(168,85,247,.15);color:#a855f7;width:28px;height:28px;font-size:10px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800">TC</div><div class="nlbl">Trevon Carter</div><div class="ntm">2s ago</div></div>
+    <div class="ni"><div class="nck"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="cav" style="background:rgba(255,181,71,.15);color:#ffb547;width:28px;height:28px;font-size:10px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800">CN</div><div class="nlbl">Coach Nadia</div><div class="ntm">3s ago</div></div>
+  </div>
+  <button class="canbtn" onclick="goScreen('s-home')">I'm safe now — Cancel Alert</button>
+  <button class="btn-main" style="background:rgba(255,59,92,.2);color:var(--red);border:1.5px solid rgba(255,59,92,.3)" onclick="goScreen('s-map')">Track on live map</button>
+</div>
+
+<!-- CIRCLE MANAGEMENT -->
+<div class="screen" id="s-circle">
+  <div class="setup-head">
+    <div class="back" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Trusted Circle</h2>
+  </div>
+  <div class="cmgmt-body">
+    <div class="note-box">These 3 people get your SOS alert instantly. Max 5 people. Choose wisely.</div>
+    <div class="mem">
+      <div class="cav" style="background:rgba(77,159,255,.15);color:#4d9fff">MA</div>
+      <div class="ci-info"><strong>Mama Aisha</strong><span>+254 700 123 456</span></div>
+      <span class="rbadge r1">1st Alert</span>
+    </div>
+    <div class="mem">
+      <div class="cav" style="background:rgba(168,85,247,.15);color:#a855f7">TC</div>
+      <div class="ci-info"><strong>Trevon Carter</strong><span>+254 700 789 012</span></div>
+      <span class="rbadge r2">Trusted</span>
+    </div>
+    <div class="mem">
+      <div class="cav" style="background:rgba(255,181,71,.15);color:#ffb547">CN</div>
+      <div class="ci-info"><strong>Coach Nadia</strong><span>+254 700 345 678</span></div>
+      <span class="rbadge r2">Trusted</span>
+    </div>
+    <button class="addbtn" onclick="goScreen('s-addmem')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add someone (2 slots left)
+    </button>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+    <button class="nb a"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Circle</button>
+    <button class="nb" onclick="goScreen('s-map')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Map</button>
+    <button class="nb" onclick="goScreen('s-alerts')"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</button>
+    <button class="nb" onclick="goScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Me</button>
+  </div>
+</div>
+
+<!-- ADD MEMBER -->
+<div class="screen" id="s-addmem">
+  <div class="setup-head">
+    <div class="back" onclick="goScreen('s-circle')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Add to circle</h2>
+  </div>
+  <div class="setup-body">
+    <div class="field-label">Name</div>
+    <input class="sp-input" type="text" placeholder="Their name">
+    <div class="field-label">Phone number</div>
+    <input class="sp-input" type="tel" placeholder="+254 7XX XXX XXX">
+    <div class="field-label">Relationship</div>
+    <div class="sel-row">
+      <div class="sel-pill a" onclick="selPill(this,'rel')">Family</div>
+      <div class="sel-pill" onclick="selPill(this,'rel')">Friend</div>
+      <div class="sel-pill" onclick="selPill(this,'rel')">Mentor</div>
+      <div class="sel-pill" onclick="selPill(this,'rel')">Other</div>
+    </div>
+    <div class="field-label">Alert priority</div>
+    <div class="sel-row">
+      <div class="sel-pill a" onclick="selPill(this,'pri')">1st notified</div>
+      <div class="sel-pill" onclick="selPill(this,'pri')">2nd notified</div>
+      <div class="sel-pill" onclick="selPill(this,'pri')">All at once</div>
+    </div>
+    <div style="background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.25);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:12px;color:var(--amber);line-height:1.6">
+      They'll get a text invite to download SafePulse and confirm they're in your circle.
+    </div>
+  </div>
+  <div class="ob-footer">
+    <button class="btn-main" onclick="goScreen('s-circle')">Send invite &amp; add to circle</button>
+    <button class="btn-ghost" onclick="goScreen('s-circle')">Cancel</button>
+  </div>
+</div>
+
+<!-- LIVE MAP -->
+<div class="screen" id="s-map">
+  <div class="setup-head" style="padding:18px 26px 10px">
+    <div class="back" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Live location</h2>
+    <div class="map-badge" style="margin-left:auto;padding:6px 12px;font-size:11px"><div class="sdot" style="width:8px;height:8px;background:var(--green)"></div>Live</div>
+  </div>
+  <div class="map-full">
+    <div class="map-full-grid"></div>
+    <svg class="mf-roads" viewBox="0 0 370 380" preserveAspectRatio="none">
+      <line x1="0" y1="190" x2="370" y2="190" stroke="rgba(255,255,255,.07)" stroke-width="20"/>
+      <line x1="0" y1="190" x2="370" y2="190" stroke="rgba(255,255,255,.04)" stroke-width="1" stroke-dasharray="8 8"/>
+      <line x1="185" y1="0" x2="185" y2="380" stroke="rgba(255,255,255,.06)" stroke-width="16"/>
+      <line x1="80" y1="0" x2="110" y2="380" stroke="rgba(255,255,255,.03)" stroke-width="9"/>
+      <line x1="290" y1="0" x2="260" y2="380" stroke="rgba(255,255,255,.03)" stroke-width="9"/>
+      <line x1="0" y1="100" x2="370" y2="130" stroke="rgba(255,255,255,.03)" stroke-width="8"/>
+      <line x1="0" y1="290" x2="370" y2="260" stroke="rgba(255,255,255,.03)" stroke-width="8"/>
+    </svg>
+    <div class="lprip"></div><div class="lprip lprip2"></div>
+    <div class="live-pin"><div class="lp-dot"></div><div class="lp-lbl">Jabari · Now</div></div>
+    <div class="map-overlay-top">
+      <div class="map-badge"><div class="sdot" style="width:8px;height:8px;background:var(--green)"></div><span style="font-size:11px">Tracking active</span></div>
+    </div>
+  </div>
+  <div class="map-card-bottom">
+    <div class="loc-card">
+      <div class="loc-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+      <div class="ci-info"><strong style="font-size:13px">Moi Avenue, Nairobi CBD</strong><span>Updated 2 seconds ago · Accuracy ±8m</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn-main" style="flex:1;padding:12px;font-size:13px" onclick="triggerSOS()">Trigger SOS</button>
+      <button class="btn-ghost" style="flex:1;padding:12px;font-size:13px" onclick="goScreen('s-home')">Stop sharing</button>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+    <button class="nb" onclick="goScreen('s-circle')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Circle</button>
+    <button class="nb a"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Map</button>
+    <button class="nb" onclick="goScreen('s-alerts')"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</button>
+    <button class="nb" onclick="goScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Me</button>
+  </div>
+</div>
+
+<!-- ALERTS HISTORY -->
+<div class="screen" id="s-alerts">
+  <div class="setup-head" style="padding:18px 26px 12px">
+    <div class="back" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <h2>Alert history</h2>
+  </div>
+  <div class="ah-body">
+    <div class="ah-filter">
+      <div class="fchip a" onclick="filterAlerts(this)">All</div>
+      <div class="fchip" onclick="filterAlerts(this)">SOS</div>
+      <div class="fchip" onclick="filterAlerts(this)">Test</div>
+      <div class="fchip" onclick="filterAlerts(this)">False alarm</div>
+    </div>
+    <div class="alert-item" onclick="goScreen('s-inc')">
+      <div class="alert-item-top">
+        <div class="alert-type"><div class="atag sos"></div><div class="aname">SOS Alert sent</div></div>
+        <div class="atime">Today 21:14</div>
+      </div>
+      <div class="aloc"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Moi Avenue, Nairobi CBD</div>
+      <div class="anotif">3 people notified · Cancelled after 12s</div>
+    </div>
+    <div class="alert-item">
+      <div class="alert-item-top">
+        <div class="alert-type"><div class="atag false"></div><div class="aname">False alarm</div></div>
+        <div class="atime">Yesterday 18:42</div>
+      </div>
+      <div class="aloc"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Tom Mboya St, Nairobi</div>
+      <div class="anotif" style="color:var(--amber)">2 people notified · Cancelled immediately</div>
+    </div>
+    <div class="alert-item">
+      <div class="alert-item-top">
+        <div class="alert-type"><div class="atag test"></div><div class="aname">Test alert</div></div>
+        <div class="atime">Mon 10:05</div>
+      </div>
+      <div class="aloc"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Home area · Test only</div>
+      <div class="anotif" style="color:var(--blue)">3 people notified · Circle confirmed receipt</div>
+    </div>
+    <div class="alert-item">
+      <div class="alert-item-top">
+        <div class="alert-type"><div class="atag sos"></div><div class="aname">SOS Alert sent</div></div>
+        <div class="atime">Sat 23:31</div>
+      </div>
+      <div class="aloc"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>River Road, Nairobi</div>
+      <div class="anotif">3 people notified · Trevon responded in 45s</div>
+    </div>
+    <button class="addbtn" style="margin-top:6px;border-color:rgba(77,159,255,.3);color:var(--blue)" onclick="triggerSOS()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Run a test alert now
+    </button>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+    <button class="nb" onclick="goScreen('s-circle')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Circle</button>
+    <button class="nb" onclick="goScreen('s-map')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Map</button>
+    <button class="nb a"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</button>
+    <button class="nb" onclick="goScreen('s-profile')"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Me</button>
+  </div>
+</div>
+
+<!-- INCOMING ALERT -->
+<div class="screen inc-screen" id="s-inc">
+  <div class="inc-pulse">
+    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+  </div>
+  <h2>Incoming SOS Alert</h2>
+  <div class="inc-from">From <b>Jabari Kofi</b> — your trusted circle</div>
+  <div class="inc-loc">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+    <div class="inc-loc-text">
+      <strong>Moi Avenue, Nairobi CBD</strong>
+      <span>Live location · updating every 5s · 2.3km from you</span>
+    </div>
+  </div>
+  <div class="inc-audio">
+    <button class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></button>
+    <div class="wave">
+      <div class="wb" style="height:8px"></div><div class="wb" style="height:18px"></div><div class="wb" style="height:26px"></div><div class="wb" style="height:14px"></div><div class="wb" style="height:22px"></div><div class="wb" style="height:10px"></div><div class="wb" style="height:20px"></div><div class="wb" style="height:28px"></div><div class="wb" style="height:16px"></div><div class="wb" style="height:24px"></div><div class="wb" style="height:8px"></div><div class="wb" style="height:18px"></div><div class="wb" style="height:12px"></div><div class="wb" style="height:22px"></div><div class="wb" style="height:30px"></div><div class="wb" style="height:14px"></div>
+    </div>
+    <span style="font-size:11px;color:var(--muted);font-family:var(--fm);white-space:nowrap">30s clip</span>
+  </div>
+  <div class="inc-actions">
+    <button class="inc-call" onclick="goScreen('s-home')">Call Jabari</button>
+    <button class="inc-track" onclick="goScreen('s-map')">Track on map</button>
+  </div>
+  <div style="margin-top:12px;text-align:center">
+    <button class="btn-ghost" style="padding:10px 24px;font-size:13px" onclick="goScreen('s-alerts')">He's safe — dismiss</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="s-profile">
+  <div class="prof-hero">
+    <div class="prof-av">JK</div>
+    <div class="prof-name">Jabari Kofi</div>
+    <div class="prof-sub">Nairobi CBD · Member since Jan 2025</div>
+    <div class="pbadge">Circle of 3 · All active</div>
+  </div>
+  <div class="pstats">
+    <div class="pstat"><div class="pstat-n">6</div><div class="pstat-l">Alerts sent</div></div>
+    <div class="pstat"><div class="pstat-n">45s</div><div class="pstat-l">Avg response</div></div>
+    <div class="pstat"><div class="pstat-n">3</div><div class="pstat-l">In circle</div></div>
+  </div>
+  <div class="plist">
+    <div class="prow" onclick="goScreen('s-setup')">
+      <div class="prow-icon" style="background:rgba(77,159,255,.15);color:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div>
+      <div class="prow-text"><strong>Edit profile</strong><span>Name, age, location</span></div>
+      <div class="prow-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>
+    <div class="prow" onclick="goScreen('s-setup3')">
+      <div class="prow-icon" style="background:rgba(0,229,160,.15);color:var(--green)"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div>
+      <div class="prow-text"><strong>Notification settings</strong><span>Sounds, vibration, quiet hours</span></div>
+      <div class="prow-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>
+    <div class="prow">
+      <div class="prow-icon" style="background:rgba(255,59,92,.15);color:var(--red)"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+      <div class="prow-text"><strong>Location sharing</strong><span>Always on during alert</span></div>
+      <div class="toggle-wrap"><button class="toggle on" onclick="this.classList.toggle('off');this.classList.toggle('on')"></button></div>
+    </div>
+    <div class="prow">
+      <div class="prow-icon" style="background:rgba(168,85,247,.15);color:var(--purple)"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM12 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM15 8H9V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2z"/></svg></div>
+      <div class="prow-text"><strong>Privacy &amp; data</strong><span>Who can see your location</span></div>
+      <div class="prow-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>
+    <div class="prow">
+      <div class="prow-icon" style="background:rgba(255,181,71,.15);color:var(--amber)"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+      <div class="prow-text"><strong>Help &amp; safety tips</strong><span>How to stay safe, FAQ</span></div>
+      <div class="prow-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>
+    <div class="prow" onclick="goScreen('s-ob')">
+      <div class="prow-icon" style="background:rgba(255,59,92,.1);color:var(--red)"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+      <div class="prow-text"><strong>Sign out</strong><span></span></div>
+      <div class="prow-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="bnav">
+    <button class="nb" onclick="goScreen('s-home')"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+    <button class="nb" onclick="goScreen('s-circle')"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Circle</button>
+    <button class="nb" onclick="goScreen('s-map')"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Map</button>
+    <button class="nb" onclick="goScreen('s-alerts')"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts</button>
+    <button class="nb a"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Me</button>
+  </div>
+</div>
+
+</div></div>
+
+<script>
+let obIdx=0;
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function obNext(){
+  obIdx++;
+  if(obIdx>=3){goScreen('s-setup');return}
+  document.querySelectorAll('.ob-slide').forEach((s,i)=>s.classList.toggle('on',i===obIdx));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('a',i===obIdx));
+  document.getElementById('ob-next-btn').textContent=obIdx===2?'Create my account':'Next';
+}
+function selPill(el,group){
+  el.closest('.sel-row').querySelectorAll('.sel-pill').forEach(p=>p.classList.remove('a'));
+  el.classList.add('a');
+}
+function togglePerm(row){
+  const t=row.querySelector('.toggle');
+  t.classList.toggle('on');t.classList.toggle('off');
+}
+function triggerSOS(){
+  const btn=document.querySelector('.pbtn');
+  if(btn){btn.style.transform='scale(0.88)';setTimeout(()=>{btn.style.transform=''},400)}
+  setTimeout(()=>goScreen('s-alertsent'),450);
+}
+function filterAlerts(el){
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('a'));
+  el.classList.add('a');
+}
+</script>
+</body>
+</html>
